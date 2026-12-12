@@ -1,0 +1,5 @@
+# Arsip untuk upload hosting
+*.zip
+
+# Salinan SQL untuk hosting (dapat memuat hash password asli)
+database/spk_maut_hosting.sql
