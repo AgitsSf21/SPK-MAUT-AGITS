@@ -49,6 +49,9 @@ Jika Laragon mengaktifkan *pretty URL*, alamatnya bisa juga berupa
 |----------|----------|
 | admin    | admin123 |
 
+Akun ini adalah **Super Admin**. Akun lain ditambah lewat menu **Kelola Admin**, yang hanya
+terlihat oleh Super Admin. Role **Admin** dapat membuka semua menu selain itu.
+
 ---
 
 ## B. Catatan Konfigurasi
@@ -75,14 +78,18 @@ spk-maut/
 │   ├── login.php             Halaman login HRD
 │   └── logout.php
 ├── lib/
-│   └── maut.php              INTI PERHITUNGAN MAUT (normalisasi + agregasi)
+│   ├── maut.php              INTI PERHITUNGAN MAUT (normalisasi + agregasi)
+│   └── akses.php             Role pengguna (Super Admin dan Admin)
 ├── pages/
 │   ├── dashboard.php         Ringkasan data dan grafik peringkat
 │   ├── kriteria.php          Kelola kriteria dan bobot          (Tabel 1)
 │   ├── karyawan.php          Kelola data karyawan / alternatif
 │   ├── penilaian.php         Input matriks keputusan            (Tabel 2)
 │   ├── proses.php            Tahapan perhitungan MAUT           (Tabel 3)
-│   └── hasil.php             Hasil akhir dan peringkat          (Tabel 4)
+│   ├── hasil.php             Hasil akhir dan peringkat          (Tabel 4)
+│   └── admin.php             Kelola akun (khusus Super Admin)
+├── panduan/
+│   └── panduan-matriks-utilitas.pdf   Panduan rumus beserta contoh hitungan
 ├── templates/
 │   ├── header.php            Kepala halaman dan menu
 │   └── footer.php

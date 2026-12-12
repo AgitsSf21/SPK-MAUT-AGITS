@@ -24,9 +24,24 @@
         animasikan(800, (p) => { el.textContent = format(akhir * p, desimal); });
     });
 
+    const konfirmasiHapus = async (judul, teks) => (await Swal.fire({
+        icon: 'warning', title: judul, text: teks,
+        showCancelButton: true, confirmButtonText: 'Ya, hapus', cancelButtonText: 'Batal',
+        confirmButtonColor: '#dc2626', focusCancel: true, reverseButtons: true,
+    })).isConfirmed;
+
+    // Kelola Admin: konfirmasi sebelum akun dihapus
+    document.querySelectorAll('form[data-konfirmasi]').forEach((form) => {
+        form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            if (await konfirmasiHapus('Hapus akun ini?', form.dataset.konfirmasi)) form.submit();
+        });
+    });
+
     // Tombol menampilkan tanda proses dan terkunci agar data tidak terkirim dua kali
     document.querySelectorAll('form[method="post"]').forEach((form) => {
-        form.addEventListener('submit', () => {
+        form.addEventListener('submit', (ev) => {
+            if (ev.defaultPrevented) return;
             const tombol = form.querySelector('[type="submit"]');
             tombol.dataset.isi = tombol.innerHTML;
             tombol.disabled = true;
@@ -57,12 +72,7 @@
     document.querySelectorAll('[data-hapus]').forEach((tautan) => {
         tautan.addEventListener('click', async (ev) => {
             ev.preventDefault();
-            const jawab = await Swal.fire({
-                icon: 'warning', title: 'Hapus data ini?', text: tautan.dataset.hapus,
-                showCancelButton: true, confirmButtonText: 'Ya, hapus', cancelButtonText: 'Batal',
-                confirmButtonColor: '#dc2626', focusCancel: true, reverseButtons: true,
-            });
-            if (jawab.isConfirmed) window.location.href = tautan.href;
+            if (await konfirmasiHapus('Hapus data ini?', tautan.dataset.hapus)) window.location.href = tautan.href;
         });
     });
 
@@ -120,6 +130,35 @@
         periksa();
     }
 
+    // Kelola Admin: isi pop-up sesuai akun yang dipilih
+    document.querySelectorAll('#modal-ubah, #modal-password').forEach((modal) => {
+        modal.addEventListener('show.bs.modal', (ev) => {
+            const data = ev.relatedTarget.dataset;
+            const form = modal.querySelector('form');
+            form.reset();
+            form.elements.id.value = data.id;
+            if (form.elements.nama) form.elements.nama.value = data.nama;
+            if (form.elements.username) form.elements.username.value = data.username;
+            if (form.elements.role) {
+                form.elements.role.value = data.role;
+                modal.querySelector('[data-pilih-role]').hidden = 'sendiri' in data; // role sendiri tidak dapat diubah
+            }
+            const nama = modal.querySelector('[data-isi-nama]');
+            if (nama) nama.textContent = data.nama + ' (' + data.username + ')';
+            form.querySelectorAll('[data-tampil-password]').forEach((kotak) => kotak.dispatchEvent(new Event('change')));
+        });
+    });
+    document.querySelectorAll('[data-tampil-password]').forEach((kotak) => {
+        const { password, ulangi } = kotak.form.elements;
+        kotak.addEventListener('change', () => {
+            password.type = ulangi.type = kotak.checked ? 'text' : 'password';
+        });
+        const cocokkan = () => ulangi.setCustomValidity(password.value === ulangi.value ? '' : 'Password tidak sama.');
+        [password, ulangi].forEach((el) => el.addEventListener('input', cocokkan));
+    });
+    const modalGagal = document.querySelector('.modal[data-buka]');
+    if (modalGagal) new bootstrap.Modal(modalGagal).show();
+
     // Tombol lihat / sembunyikan password
     const lihat = document.getElementById('lihat-password');
     if (lihat) {
@@ -151,6 +190,20 @@
                 ctx.restore();
             },
         };
+        // Skala tampilan (--skala) membuat Chart.js salah membaca posisi kursor, jadi dihitung ulang
+        // dari perbandingan letak kursor terhadap ukuran kanvas yang terlihat di layar
+        const posisiKursor = {
+            id: 'posisiKursor',
+            beforeEvent(chart, args) {
+                const asli = args.event.native;
+                const titik = asli?.touches?.[0] ?? asli;
+                if (titik?.clientX === undefined) return;
+                const kotak = chart.canvas.getBoundingClientRect();
+                args.event.x = (titik.clientX - kotak.left) / kotak.width * chart.width;
+                args.event.y = (titik.clientY - kotak.top) / kotak.height * chart.height;
+                args.inChartArea = chart.isPointInArea(args.event);
+            },
+        };
         const grafik = new Chart(kanvas, {
             type: 'bar',
             data: {
@@ -177,13 +230,13 @@
                 },
                 plugins: {
                     legend: { display: false },
-                    tooltip: { displayColors: false, callbacks: {
+                    tooltip: { displayColors: false, caretPadding: 58, callbacks: {
                         label: (c) => 'Nilai utilitas: ' + format(data[c.dataIndex].total, 4),
                         afterLabel: (c) => 'Peringkat: ' + data[c.dataIndex].peringkat,
                     } },
                 },
             },
-            plugins: [labelNilai],
+            plugins: [posisiKursor, labelNilai],
         });
         // Batang memanjang dari nol sampai nilai sebenarnya
         animasikan(1000, (p) => {

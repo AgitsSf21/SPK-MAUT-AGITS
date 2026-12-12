@@ -27,12 +27,13 @@ CREATE TABLE users (
     id        INT AUTO_INCREMENT PRIMARY KEY,
     username  VARCHAR(50)  NOT NULL UNIQUE,
     password  VARCHAR(255) NOT NULL,
-    nama      VARCHAR(100) NOT NULL
+    nama      VARCHAR(100) NOT NULL,
+    role      ENUM('super','admin') NOT NULL DEFAULT 'admin'
 ) ENGINE=InnoDB;
 
 -- Username: admin   |   Password: admin123
-INSERT INTO users (username, password, nama) VALUES
-('admin', '$2y$10$SGtHBnd0nsNRkQfWmXXQnu6ZTcfg3Jn2a1ohONjjoRm/ZOkfFIL8u', 'Bagian HRD');
+INSERT INTO users (username, password, nama, role) VALUES
+('admin', '$2y$10$SGtHBnd0nsNRkQfWmXXQnu6ZTcfg3Jn2a1ohONjjoRm/ZOkfFIL8u', 'Bagian HRD', 'super');
 
 -- ---------------------------------------------------------------------
 -- Tabel kriteria dan bobot  (Tabel 1 pada jurnal)

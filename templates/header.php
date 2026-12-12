@@ -1,6 +1,16 @@
 <?php
 /** Bagian atas setiap halaman: sidebar menu, judul, dan identitas pengguna. */
 $halaman = $halaman ?? '';
+
+// Akun yang sudah dihapus lewat Kelola Admin langsung dikeluarkan; nama selalu mengikuti data terbaru
+require_once __DIR__ . '/../lib/akses.php';
+$akun = ambil_akun($koneksi, (int) $_SESSION['user_id']);
+if (!$akun) {
+    header('Location: ../auth/logout.php');
+    exit;
+}
+$_SESSION['nama'] = $akun['nama'];
+
 $menu = [
     'Ringkasan'   => ['dashboard' => ['Dashboard', 'bi-grid-fill']],
     'Data'        => [
@@ -13,6 +23,9 @@ $menu = [
         'hasil'  => ['Hasil & Peringkat', 'bi-award-fill'],
     ],
 ];
+if ($akun['role'] === 'super') {
+    $menu['Pengaturan'] = ['admin' => ['Kelola Admin', 'bi-person-fill-gear']];
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -65,7 +78,7 @@ $menu = [
         <div class="dropdown-menu dropdown-menu-end">
             <div class="akun-info">
                 <span class="avatar"><i class="bi bi-person-fill"></i></span>
-                <div><small>Masuk sebagai</small><strong><?= e($_SESSION['nama'] ?? '-') ?></strong></div>
+                <div><strong><?= e($_SESSION['nama'] ?? '-') ?></strong><small class="redup"><?= DAFTAR_ROLE[$akun['role']] ?></small></div>
             </div>
             <a class="dropdown-item" href="../auth/logout.php"><i class="bi bi-box-arrow-right"></i>Keluar</a>
         </div>

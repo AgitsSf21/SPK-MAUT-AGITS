@@ -43,6 +43,7 @@ body { font-size: .925rem; }
 .modal-footer .btn-light { --bs-btn-bg: #fff; --bs-btn-border-color: #d1d5db; }
 .btn { border-radius: .6rem; }
 .modal { --bs-modal-bg: #fff; }
+.modal-backdrop, .offcanvas-backdrop { width: calc(100vw / var(--skala)); height: calc(100vh / var(--skala)); }
 .form-control, .form-select { background-color: #fff; border-radius: .6rem; border-color: #d1d5db; font-size: .925rem; }
 .form-control:focus, .form-select:focus { background-color: #fff; border-color: #7fb0ea; box-shadow: 0 0 0 .2rem rgba(44, 115, 210, .16); }
 
@@ -122,6 +123,11 @@ main { padding: 1.5rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1;
 .tabel-kriteria { min-width: 640px; }
 .tabel-nilai .form-control { min-width: 68px; text-align: center; }
 .tabel-nilai .form-control.kosong { border-color: #f59e0b; background: #fffbeb; }
+
+/* ---------- Kelola Admin ---------- */
+.admin-nama { min-width: 0; overflow-wrap: anywhere; line-height: 1.4; }
+.role-super { color: var(--juara); font-weight: 600; }
+.tabel-admin .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 34px; }
 
 /* ---------- Rumus ---------- */
 .rumus { background: #f8f9fd; border-left: 4px solid var(--utama); border-radius: .4rem; padding: .8rem 1rem; margin: .75rem 0 1rem; font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1rem; }
@@ -222,6 +228,8 @@ main { padding: 1.5rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1;
     .btn { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .btn-close { min-height: 0; }
     .btn-outline-danger { min-width: 44px; }
+    .tabel-admin .btn { width: 44px; min-height: 44px; }
+    .tabel-admin .btn span, .tabel-admin .avatar { display: none; }
     .table > :not(caption) > * > * { padding: .6rem .45rem; }
 
     /* Tombol utama selebar layar */
