@@ -103,6 +103,7 @@ require __DIR__ . '/../templates/header.php';
     <p class="keterangan">
         Seluruh nilai kriteria diubah menjadi nilai utilitas pada rentang 0 sampai 1,
         sehingga kriteria dengan satuan dan skala berbeda dapat dibandingkan secara setara.
+        Baris Maks dan Min di bawah tabel adalah nilai asli sebelum normalisasi yang dipakai pada rumus di atas.
     </p>
     <p class="redup small d-md-none no-cetak"><i class="bi bi-arrow-left-right me-1"></i>Geser tabel ke samping untuk melihat semua kolom.</p>
     <div class="table-responsive">
@@ -126,6 +127,17 @@ require __DIR__ . '/../templates/header.php';
             </tr>
         <?php endforeach; ?>
         </tbody>
+        <tfoot>
+        <?php foreach (['max' => ['Maks', 'Nilai asli tertinggi'], 'min' => ['Min', 'Nilai asli terendah']] as $jenisBatas => [$label, $ket]): ?>
+            <tr>
+                <td class="text-center"><?= $label ?></td>
+                <td class="text-nowrap"><?= $ket ?></td>
+                <?php foreach ($kriteria as $k): ?>
+                    <td class="angka"><?= rtrim(rtrim(fmt($batas[$k['id']][$jenisBatas], 2), '0'), ',') ?></td>
+                <?php endforeach; ?>
+            </tr>
+        <?php endforeach; ?>
+        </tfoot>
     </table>
     </div>
 </div>
