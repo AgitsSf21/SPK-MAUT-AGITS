@@ -13,12 +13,19 @@ $baris = $koneksi->query('SELECT alternatif_id, kriteria_id, nilai FROM penilaia
 while ($r = $baris->fetch_assoc()) {
     $penilaian[(int) $r['alternatif_id']][(int) $r['kriteria_id']] = (float) $r['nilai'];
     $terisi += (float) $r['nilai'] > 0 ? 1 : 0;
+    $nolCost[(int) $r['kriteria_id']] = ($nolCost[(int) $r['kriteria_id']] ?? 0) + ((float) $r['nilai'] > 0 ? 0 : 1);
 }
 
 $siap        = $kriteria && $alternatif;
 $hasil       = $siap ? maut_hitung($kriteria, $alternatif, $penilaian) : [];
 $totalBobot  = maut_total_bobot($kriteria);
 $bobotPas    = abs($totalBobot - 1.0) <= 0.0001;
+// Nilai 0 pada kriteria cost (misalnya 0 kali terlambat) dihitung sudah terisi
+foreach ($kriteria as $k) {
+    if ($k['sifat'] === 'cost') {
+        $terisi += $nolCost[(int) $k['id']] ?? 0;
+    }
+}
 $belumTerisi = count($kriteria) * count($alternatif) - $terisi;
 $pakaiGrafik = $siap;
 $dataGrafik  = array_map(static fn(array $h): array => [

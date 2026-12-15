@@ -119,13 +119,26 @@
         const periksa = () => {
             let kosong = 0;
             isianNilai.forEach((el) => {
-                const nol = !(parseFloat(el.value) > 0);
+                // Pada kriteria cost, 0 adalah nilai sah (misalnya 0 kali terlambat)
+                const nol = el.dataset.sifat === 'cost' ? el.value.trim() === '' : !(parseFloat(el.value) > 0);
                 el.classList.toggle('kosong', nol);
                 if (nol) kosong++;
             });
             info.hidden = kosong === 0;
-            info.querySelector('span').textContent = kosong + ' nilai masih 0. Lengkapi dahulu karena angka 0 ikut dihitung.';
+            info.querySelector('span').textContent = kosong + ' nilai belum diisi. Lengkapi dahulu karena angka 0 ikut dihitung.';
         };
+        // Label kategori (Sangat Baik ... Sangat Kurang Baik) ikut berubah saat angka diketik
+        const skala = JSON.parse(document.querySelector('[data-skala]').dataset.skala);
+        isianNilai.forEach((el) => el.addEventListener('input', () => {
+            const label = el.nextElementSibling;
+            const nilai = parseFloat(el.value);
+            if (Number.isNaN(nilai)) { label.hidden = true; return; }
+            const cost = el.dataset.sifat === 'cost';
+            const [, tingkat, kategori] = skala[cost ? 'cost' : 'benefit'].find(([batas]) => (cost ? nilai <= batas : nilai > batas));
+            label.hidden = false;
+            label.className = 'kat k' + tingkat;
+            label.textContent = kategori;
+        }));
         isianNilai.forEach((el) => el.addEventListener('input', periksa));
         periksa();
     }
