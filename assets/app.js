@@ -38,10 +38,101 @@
         });
     });
 
+    // Mode lihat / mode edit: tabel terkunci sampai tombol Edit diklik, lalu tombol Simpan dan Batal muncul
+    const berubah = (el) => (el.tagName === 'SELECT'
+        ? [...el.options].some((o) => o.selected !== o.defaultSelected)
+        : el.value !== el.defaultValue);
+    let adaPerubahan = () => false;
+    let sedangKirim = false;
+    document.querySelectorAll('[data-edit]').forEach((wadah) => {
+        const form = wadah.querySelector('form');
+        const isian = [...form.querySelectorAll('input:not([type=hidden]), select')];
+        const info = wadah.querySelector('.info-ubah');
+        const sedangEdit = () => wadah.classList.contains('sedang-edit');
+        const kunci = (baca) => {
+            wadah.classList.toggle('sedang-edit', !baca);
+            form.classList.toggle('mode-baca', baca);
+            isian.forEach((el) => { if (el.tagName === 'SELECT') el.disabled = baca; else el.readOnly = baca; });
+        };
+        // Menandai kolom yang berbeda dari data tersimpan dan menghitung jumlahnya
+        const hitungUbah = () => {
+            let jumlah = 0;
+            isian.forEach((el) => {
+                const beda = berubah(el);
+                el.classList.toggle('berubah', beda);
+                if (beda) jumlah++;
+            });
+            info.textContent = jumlah ? jumlah + ' perubahan belum disimpan' : 'Belum ada perubahan';
+            info.classList.toggle('ada', jumlah > 0);
+            return jumlah;
+        };
+        isian.forEach((el) => el.addEventListener('input', hitungUbah));
+
+        wadah.querySelector('[data-mulai-edit]').addEventListener('click', () => {
+            kunci(false);
+            hitungUbah();
+            isian[0]?.focus();
+        });
+        wadah.querySelector('[data-batal-edit]').addEventListener('click', async () => {
+            if (hitungUbah()) {
+                const jawab = await Swal.fire({
+                    icon: 'warning', title: 'Buang perubahan?', text: 'Perubahan yang belum disimpan akan dikembalikan ke data semula.',
+                    showCancelButton: true, confirmButtonText: 'Ya, buang', cancelButtonText: 'Lanjut edit',
+                    confirmButtonColor: '#dc2626', focusCancel: true, reverseButtons: true,
+                });
+                if (!jawab.isConfirmed) return;
+                form.reset();
+                isian.forEach((el) => el.dispatchEvent(new Event('input'))); // label, bobot, dan tanda ikut kembali
+            }
+            kunci(true);
+        });
+        // Pada mode lihat formulir tidak boleh terkirim (misalnya karena tombol Enter)
+        form.addEventListener('submit', (ev) => {
+            if (!sedangEdit()) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+        });
+        const sebelumnya = adaPerubahan;
+        adaPerubahan = () => sebelumnya() || (sedangEdit() && hitungUbah() > 0);
+    });
+    // Peringatan browser bila pindah halaman sementara masih ada perubahan yang belum disimpan
+    window.addEventListener('beforeunload', (ev) => {
+        if (!sedangKirim && adaPerubahan()) ev.preventDefault();
+    });
+
+    // Konfirmasi sebelum menyimpan; setelah "Ya, simpan" formulir dikirim ulang lewat requestSubmit
+    // agar validasi isian dan tanda "Memproses..." di bawah tetap berjalan
+    document.querySelectorAll('form[data-simpan]').forEach((form) => {
+        form.addEventListener('submit', async (ev) => {
+            if (form.dataset.yakin) { delete form.dataset.yakin; return; }
+            ev.preventDefault();
+
+            // Peringatan tambahan bila data di halaman belum lengkap
+            const catatan = [];
+            if (form.querySelector('#indikator-bobot.text-bg-danger')) {
+                const selisih = document.getElementById('keterangan-bobot').textContent.trim();
+                catatan.push('Perhatian: total bobot ' + selisih.charAt(0).toLowerCase() + selisih.slice(1));
+            }
+            const kosong = form.querySelectorAll('.isian-nilai.kosong').length;
+            if (kosong) catatan.push('Perhatian: ' + kosong + ' nilai belum diisi dan akan disimpan sebagai 0.');
+
+            const jawab = await Swal.fire({
+                icon: catatan.length ? 'warning' : 'question',
+                title: form.dataset.simpan,
+                text: [form.dataset.simpanTeks, ...catatan].filter(Boolean).join(' '),
+                showCancelButton: true, confirmButtonText: 'Ya, simpan', cancelButtonText: 'Batal',
+                confirmButtonColor: gaya('--utama'), reverseButtons: true,
+                target: form.closest('.modal') || 'body', // di dalam pop-up agar tombolnya tetap bisa difokus
+            });
+            if (!jawab.isConfirmed) return;
+            form.dataset.yakin = '1';
+            form.requestSubmit();
+        });
+    });
+
     // Tombol menampilkan tanda proses dan terkunci agar data tidak terkirim dua kali
     document.querySelectorAll('form[method="post"]').forEach((form) => {
         form.addEventListener('submit', (ev) => {
             if (ev.defaultPrevented) return;
+            sedangKirim = true;
             const tombol = form.querySelector('[type="submit"]');
             tombol.dataset.isi = tombol.innerHTML;
             tombol.disabled = true;

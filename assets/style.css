@@ -143,6 +143,43 @@ main { padding: 1.5rem; max-width: 1280px; width: 100%; margin: 0 auto; flex: 1;
 .kat.k3 { background: #fef9c3; color: #854d0e; }
 .kat.k2 { background: #ffedd5; color: #9a3412; }
 .kat.k1 { background: #fee2e2; color: #991b1b; }
+
+/* Mode lihat / mode edit pada tabel data (Kriteria, Karyawan, Penilaian) */
+[data-edit]:not(.sedang-edit) [data-saat="edit"], [data-edit].sedang-edit [data-saat="baca"] { display: none !important; }
+.mode-baca .form-control[readonly], .mode-baca .form-select:disabled {
+    background-color: transparent; background-image: none; border-color: transparent; box-shadow: none; color: var(--teks); opacity: 1; cursor: default; padding-left: 0;
+}
+.mode-baca .tabel-nilai .form-control[readonly] { padding-right: 0; }
+.mode-baca .tabel-nilai .form-control.kosong { background-color: #fffbeb; border-color: #fde68a; }
+.mode-baca input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.mode-baca input[type=number]::-webkit-inner-spin-button, .mode-baca input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.form-control.berubah, .form-select.berubah { border-color: var(--utama); background-color: var(--utama-muda); }
+.tanda-edit { display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .8rem; border-radius: 999px; background: var(--utama-muda); color: var(--utama-tua); font-size: .85rem; font-weight: 600; }
+.bar-simpan { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem;
+    margin: 1rem -1.35rem -1.35rem; padding: .85rem 1.35rem; background: #fff; border-top: 1px solid var(--garis); border-radius: 0 0 1rem 1rem; box-shadow: 0 -8px 16px -12px rgba(20, 50, 90, .25); }
+.bar-simpan .info-ubah { color: var(--teks-redup); font-size: .9rem; }
+.bar-simpan .info-ubah.ada { color: var(--utama-tua); font-weight: 600; }
+.bar-simpan .tombol { display: flex; gap: .5rem; }
+@media screen and (max-width: 767.98px) {
+    .bar-simpan { margin: .75rem -1rem -1rem; padding: .75rem 1rem; }
+    .bar-simpan .tombol { width: 100%; }
+    .bar-simpan .tombol .btn { flex: 0 0 auto; white-space: nowrap; }
+    .bar-simpan .tombol .btn[type=submit] { flex: 1 1 0; }
+    .mode-baca .tabel-nilai .form-control[readonly] { min-height: 0; padding-top: .2rem; padding-bottom: .2rem; }
+}
+@media print { .bar-simpan { display: none !important; } }
+
+/* Keterangan skala yang bisa dibuka-tutup di Input Penilaian */
+.lipat-skala { border: 1px solid var(--garis); border-radius: 12px; margin-bottom: 1rem; background: #fff; }
+.lipat-skala summary { display: flex; align-items: center; gap: .5rem; padding: .6rem .9rem; cursor: pointer; font-size: .88rem; font-weight: 600; color: var(--utama-tua); list-style: none; user-select: none; }
+.lipat-skala summary::-webkit-details-marker { display: none; }
+.lipat-skala summary::after { content: "\F282"; font-family: "bootstrap-icons"; margin-left: .25rem; font-weight: 400; transition: transform .2s ease; }
+.lipat-skala[open] summary::after { transform: rotate(180deg); }
+.lipat-skala summary:hover { background: var(--utama-muda); border-radius: 12px; }
+.lipat-skala[open] summary:hover { border-radius: 12px 12px 0 0; }
+.contoh-kat { display: inline-flex; gap: .2rem; margin-left: auto; }
+.contoh-kat .kat { padding: .3rem; gap: 0; }
+.lipat-skala .isi-lipat { padding: .25rem .9rem .8rem; border-top: 1px solid var(--garis); }
 .tabel-nilai td { text-align: center; }
 .tabel-nilai td.sel-kode, .tabel-nilai td.sel-nama { text-align: left; }
 .tabel-nilai td .kat { margin-top: .35rem; font-size: .7rem; padding: .1rem .45rem; }

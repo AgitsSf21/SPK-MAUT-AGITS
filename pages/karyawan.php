@@ -67,7 +67,7 @@ $halaman = 'karyawan';
 require __DIR__ . '/../templates/header.php';
 ?>
 
-<div class="kartu">
+<div class="kartu" data-edit>
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
         <div>
             <h2>Data Karyawan (Alternatif)</h2>
@@ -76,13 +76,15 @@ require __DIR__ . '/../templates/header.php';
         <div class="alat d-flex flex-wrap gap-2 no-cetak">
             <input type="search" id="cari-karyawan" class="form-control" style="width:220px"
                    placeholder="Cari kode atau nama" aria-label="Cari karyawan">
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-tambah">
+            <button type="button" class="btn btn-outline-primary" data-mulai-edit data-saat="baca"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+            <span class="tanda-edit" data-saat="edit"><i class="bi bi-pencil-fill"></i>Mode edit</span>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-tambah" data-saat="baca">
                 <i class="bi bi-person-plus me-1"></i>Tambah Karyawan
             </button>
         </div>
     </div>
 
-    <form method="post" action="karyawan.php">
+    <form method="post" action="karyawan.php" class="mode-baca" data-simpan="Simpan perubahan data karyawan?" data-simpan-teks="Nama karyawan yang diubah akan diperbarui.">
         <input type="hidden" name="aksi" value="simpan">
         <div class="table-responsive">
         <table class="table tabel-karyawan">
@@ -91,7 +93,7 @@ require __DIR__ . '/../templates/header.php';
                     <th style="width:60px" class="text-center">No</th>
                     <th style="width:90px">Kode</th>
                     <th>Nama Karyawan</th>
-                    <th style="width:80px" class="no-cetak text-center">Aksi</th>
+                    <th style="width:80px" class="no-cetak text-center" data-saat="baca">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -99,9 +101,9 @@ require __DIR__ . '/../templates/header.php';
                 <tr data-baris-karyawan data-kode="<?= e($a['kode']) ?>">
                     <td class="angka"><?= $i + 1 ?></td>
                     <td><span class="kode"><?= e($a['kode']) ?></span></td>
-                    <td><input type="text" class="form-control" name="nama[<?= $a['id'] ?>]" value="<?= e($a['nama']) ?>"
+                    <td><input type="text" class="form-control" name="nama[<?= $a['id'] ?>]" value="<?= e($a['nama']) ?>" readonly required maxlength="100"
                                aria-label="Nama karyawan <?= e($a['kode']) ?>"></td>
-                    <td class="text-center no-cetak">
+                    <td class="text-center no-cetak" data-saat="baca">
                         <a href="karyawan.php?hapus=<?= $a['id'] ?>" class="btn btn-sm btn-outline-danger"
                            data-hapus="<?= e($a['nama']) ?> (<?= e($a['kode']) ?>) beserta seluruh nilainya akan dihapus."
                            aria-label="Hapus karyawan <?= e($a['kode']) ?>"><i class="bi bi-trash"></i></a>
@@ -112,15 +114,13 @@ require __DIR__ . '/../templates/header.php';
             </tbody>
         </table>
         </div>
-        <div class="text-end mt-3 no-cetak">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
-        </div>
+        <?php $teksSimpan = 'Simpan Perubahan'; require __DIR__ . '/../templates/bar-simpan.php'; ?>
     </form>
 </div>
 
 <div class="modal fade" id="modal-tambah" tabindex="-1" aria-labelledby="judul-tambah" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="karyawan.php" class="modal-content">
+        <form method="post" action="karyawan.php" class="modal-content" data-simpan="Tambah karyawan ini?" data-simpan-teks="Karyawan baru akan ditambahkan. Jangan lupa isi nilainya di Input Penilaian.">
             <input type="hidden" name="aksi" value="tambah">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="judul-tambah">Tambah Karyawan</h2>

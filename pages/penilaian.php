@@ -42,41 +42,35 @@ require __DIR__ . '/../templates/header.php';
 <?php if (!$kriteria || !$alternatif): ?>
     <div class="alert alert-warning">Data kriteria atau data karyawan masih kosong.</div>
 <?php else: ?>
-<?php
-$adaSifat = array_unique(array_column($kriteria, 'sifat'));
-$judulSkala = [
-    'benefit' => ['Kriteria Benefit', 'nilai 1–100, makin besar makin baik'],
-    'cost'    => ['Kriteria Cost', 'jumlah kejadian per 3 bulan, makin sedikit makin baik'],
-];
-?>
-<div class="kartu">
-    <h2><i class="bi bi-info-circle me-1"></i>Keterangan Skala Penilaian</h2>
-    <p class="keterangan">Nilai tetap diisi dalam bentuk angka. Kategori di bawah setiap kolom muncul otomatis sebagai panduan dan tidak mengubah perhitungan MAUT.</p>
-    <div class="skala">
-        <?php foreach (['benefit', 'cost'] as $sifat): if (!in_array($sifat, $adaSifat, true)) continue; ?>
-            <div>
-                <h3>
-                    <?= $judulSkala[$sifat][0] ?>
-                    (<?= e(implode(', ', array_column(array_filter($kriteria, static fn(array $k): bool => $k['sifat'] === $sifat), 'kode'))) ?>)
-                    <small>&middot; <?= $judulSkala[$sifat][1] ?></small>
-                </h3>
-                <?php foreach (SKALA_NILAI[$sifat] as [, $tingkat, $kategori, $rentang]): ?>
-                    <div class="baris-skala"><span class="kat k<?= $tingkat ?>"><?= $kategori ?></span><span><?= $rentang ?></span></div>
-                <?php endforeach; ?>
-            </div>
-        <?php endforeach; ?>
+<div class="kartu" data-edit>
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <h2>Matriks Keputusan (Data Penilaian Alternatif)</h2>
+            <p class="keterangan">Kriteria benefit diisi nilai 1&ndash;100, kriteria cost diisi jumlah kejadian (boleh 0). Kolom berwarna kuning berarti nilai benefit masih 0.
+                Kategori di bawah setiap nilai muncul otomatis sebagai panduan dan tidak mengubah perhitungan MAUT.</p>
+        </div>
+        <div class="alat d-flex flex-wrap gap-2 mb-3 no-cetak">
+            <button type="button" class="btn btn-outline-primary" data-mulai-edit data-saat="baca"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+            <span class="tanda-edit" data-saat="edit"><i class="bi bi-pencil-fill"></i>Mode edit</span>
+        </div>
     </div>
-</div>
 
-<div class="kartu">
-    <h2>Matriks Keputusan (Data Penilaian Alternatif)</h2>
-    <p class="keterangan">Kriteria benefit diisi nilai 1&ndash;100, kriteria cost diisi jumlah kejadian (boleh 0). Kolom berwarna kuning berarti nilai benefit masih 0.</p>
+    <details class="lipat-skala no-cetak">
+        <summary>
+            <i class="bi bi-info-circle"></i>Lihat keterangan skala penilaian
+            <span class="contoh-kat" aria-hidden="true"><?php foreach (SKALA_NILAI['benefit'] as [, $tingkat]): ?><span class="kat k<?= $tingkat ?>"></span><?php endforeach; ?></span>
+        </summary>
+        <div class="isi-lipat">
+            <?php require __DIR__ . '/../templates/skala.php'; ?>
+            <p class="redup small mb-0 mt-2">Penjelasan lengkap ada di menu <a href="kriteria.php">Data Kriteria</a>.</p>
+        </div>
+    </details>
 
     <div id="info-kosong" class="alert alert-warning py-2" hidden>
         <i class="bi bi-exclamation-circle me-2"></i><span></span>
     </div>
 
-    <form method="post" action="penilaian.php">
+    <form method="post" action="penilaian.php" class="mode-baca" data-simpan="Simpan penilaian?" data-simpan-teks="Seluruh nilai pada tabel akan disimpan dan hasil perhitungan MAUT ikut berubah.">
         <input type="hidden" name="aksi" value="simpan">
         <div class="table-responsive">
         <table class="table tabel-nilai kartu-hp" data-skala="<?= e(json_encode(SKALA_NILAI)) ?>">
@@ -96,7 +90,7 @@ $judulSkala = [
                     <td class="sel-nama text-nowrap"><?= e($a['nama']) ?></td>
                     <?php foreach ($kriteria as $k): $nilai = (float) ($penilaian[$a['id']][$k['id']] ?? 0); [$tingkat, $kategori] = skala_kategori($nilai, $k['sifat']); ?>
                         <td data-label="<?= e($k['kode'] . ' ' . $k['nama']) ?>">
-                            <input type="number" class="form-control isian-nilai" step="1" min="0" required data-sifat="<?= e($k['sifat']) ?>"
+                            <input type="number" class="form-control isian-nilai" step="1" min="0" required readonly data-sifat="<?= e($k['sifat']) ?>"
                                    name="nilai[<?= $a['id'] ?>][<?= $k['id'] ?>]"
                                    aria-label="Nilai <?= e($k['nama']) ?> untuk <?= e($a['nama']) ?>"
                                    value="<?= rtrim(rtrim(number_format($nilai, 2, '.', ''), '0'), '.') ?>">
@@ -108,10 +102,10 @@ $judulSkala = [
             </tbody>
         </table>
         </div>
-        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 no-cetak">
+        <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 no-cetak" data-saat="baca">
             <a href="proses.php" class="btn btn-outline-primary"><i class="bi bi-calculator me-1"></i>Lihat Proses MAUT</a>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Simpan Penilaian</button>
         </div>
+        <?php $teksSimpan = 'Simpan Penilaian'; require __DIR__ . '/../templates/bar-simpan.php'; ?>
     </form>
 </div>
 

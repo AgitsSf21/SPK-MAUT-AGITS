@@ -2,6 +2,7 @@
 /** Halaman Data Kriteria dan Bobot (Tabel 1 pada jurnal). */
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../lib/maut.php';
+require_once __DIR__ . '/../lib/skala.php';
 wajib_login();
 
 $pesan = '';
@@ -64,7 +65,7 @@ $halaman = 'kriteria';
 require __DIR__ . '/../templates/header.php';
 ?>
 
-<div class="kartu">
+<div class="kartu" data-edit>
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
         <div>
             <h2>Kriteria dan Bobot Penilaian</h2>
@@ -74,12 +75,16 @@ require __DIR__ . '/../templates/header.php';
                 Bobot ditulis dalam bentuk desimal, misalnya 0.20 untuk bobot 20%.
             </p>
         </div>
-        <button type="button" class="btn btn-primary mb-3 no-cetak" data-bs-toggle="modal" data-bs-target="#modal-tambah">
-            <i class="bi bi-plus-lg me-1"></i>Tambah Kriteria
-        </button>
+        <div class="alat d-flex flex-wrap gap-2 mb-3 no-cetak">
+            <button type="button" class="btn btn-outline-primary" data-mulai-edit data-saat="baca"><i class="bi bi-pencil-square me-1"></i>Edit</button>
+            <span class="tanda-edit" data-saat="edit"><i class="bi bi-pencil-fill"></i>Mode edit</span>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modal-tambah" data-saat="baca">
+                <i class="bi bi-plus-lg me-1"></i>Tambah Kriteria
+            </button>
+        </div>
     </div>
 
-    <form method="post" action="kriteria.php">
+    <form method="post" action="kriteria.php" class="mode-baca" data-simpan="Simpan perubahan kriteria?" data-simpan-teks="Nama, sifat, dan bobot kriteria akan diperbarui dan hasil perhitungan MAUT ikut berubah.">
         <input type="hidden" name="aksi" value="simpan">
         <div class="table-responsive">
         <table class="table tabel-kriteria kartu-hp">
@@ -89,25 +94,25 @@ require __DIR__ . '/../templates/header.php';
                     <th>Kriteria</th>
                     <th style="width:150px">Sifat</th>
                     <th style="width:140px">Bobot (w)</th>
-                    <th style="width:80px" class="no-cetak text-center">Aksi</th>
+                    <th style="width:80px" class="no-cetak text-center" data-saat="baca">Aksi</th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($kriteria as $k): ?>
                 <tr>
                     <td class="sel-kode"><span class="kode"><?= e($k['kode']) ?></span></td>
-                    <td class="sel-penuh" data-label="Nama kriteria"><input type="text" class="form-control" name="nama[<?= $k['id'] ?>]" value="<?= e($k['nama']) ?>"
+                    <td class="sel-penuh" data-label="Nama kriteria"><input type="text" class="form-control" name="nama[<?= $k['id'] ?>]" value="<?= e($k['nama']) ?>" readonly required maxlength="100"
                                aria-label="Nama kriteria <?= e($k['kode']) ?>"></td>
                     <td data-label="Sifat">
-                        <select class="form-select" name="sifat[<?= $k['id'] ?>]" aria-label="Sifat kriteria <?= e($k['kode']) ?>">
+                        <select class="form-select" name="sifat[<?= $k['id'] ?>]" disabled aria-label="Sifat kriteria <?= e($k['kode']) ?>">
                             <option value="benefit" <?= $k['sifat'] === 'benefit' ? 'selected' : '' ?>>Benefit</option>
                             <option value="cost"    <?= $k['sifat'] === 'cost'    ? 'selected' : '' ?>>Cost</option>
                         </select>
                     </td>
-                    <td data-label="Bobot (w)"><input type="number" class="form-control isian-bobot" step="0.01" min="0" max="1" required
+                    <td data-label="Bobot (w)"><input type="number" class="form-control isian-bobot" step="0.01" min="0" max="1" required readonly
                                name="bobot[<?= $k['id'] ?>]" aria-label="Bobot kriteria <?= e($k['kode']) ?>"
                                value="<?= rtrim(rtrim(number_format((float)$k['bobot'], 4, '.', ''), '0'), '.') ?>"></td>
-                    <td class="sel-aksi text-center no-cetak">
+                    <td class="sel-aksi text-center no-cetak" data-saat="baca">
                         <a href="kriteria.php?hapus=<?= $k['id'] ?>" class="btn btn-sm btn-outline-danger"
                            data-hapus="Kriteria <?= e($k['kode']) ?> (<?= e($k['nama']) ?>) beserta seluruh nilainya akan dihapus."
                            aria-label="Hapus kriteria <?= e($k['kode']) ?>"><i class="bi bi-trash"></i></a>
@@ -123,14 +128,21 @@ require __DIR__ . '/../templates/header.php';
                 <span id="indikator-bobot" class="badge fs-6 <?= abs($totalBobot - 1.0) > 0.0001 ? 'text-bg-danger' : 'text-bg-success' ?>"><?= fmt($totalBobot, 2) ?></span>
                 <span id="keterangan-bobot" class="redup ms-1"></span>
             </div>
-            <button type="submit" class="btn btn-primary no-cetak"><i class="bi bi-check-lg me-1"></i>Simpan Perubahan</button>
         </div>
+        <?php $teksSimpan = 'Simpan Perubahan'; require __DIR__ . '/../templates/bar-simpan.php'; ?>
     </form>
+</div>
+
+<div class="kartu">
+    <h2><i class="bi bi-info-circle me-1"></i>Skala Penilaian</h2>
+    <p class="keterangan">Nilai karyawan tetap diisi dalam bentuk angka di menu Input Penilaian. Skala ini hanya menjadi panduan membaca nilai dan tidak mengubah perhitungan MAUT.
+        Skalanya tetap dari sistem dan berlaku untuk semua kriteria sesuai sifatnya: jika sifat sebuah kriteria diubah, skala yang dipakai ikut berubah.</p>
+    <?php $semuaSifat = true; require __DIR__ . '/../templates/skala.php'; ?>
 </div>
 
 <div class="modal fade" id="modal-tambah" tabindex="-1" aria-labelledby="judul-tambah" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="kriteria.php" class="modal-content">
+        <form method="post" action="kriteria.php" class="modal-content" data-simpan="Tambah kriteria ini?" data-simpan-teks="Kriteria baru akan ditambahkan. Jangan lupa sesuaikan bobot dan isi nilainya.">
             <input type="hidden" name="aksi" value="tambah">
             <div class="modal-header">
                 <h2 class="modal-title fs-5" id="judul-tambah">Tambah Kriteria</h2>

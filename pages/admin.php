@@ -176,13 +176,20 @@ $formulir = [
     'ubah'     => ['Ubah Data Admin', 'Simpan', true, false],
     'password' => ['Ganti Password', 'Ganti Password', false, true],
 ];
+// Teks konfirmasi sebelum formulir dikirim: [judul, keterangan]
+$konfirmasiSimpan = [
+    'tambah'   => ['Tambah admin ini?', 'Akun baru dapat langsung dipakai untuk login.'],
+    'ubah'     => ['Simpan perubahan data admin?', 'Nama, username, dan role akun akan diperbarui.'],
+    'password' => ['Ganti password akun ini?', 'Password lama tidak bisa dipakai lagi setelah diganti.'],
+];
 foreach ($formulir as $kunci => [$judulForm, $tombol, $adaIdentitas, $adaPassword]):
     $isiUlang = $kunci === 'tambah' && $gagalTambah;
 ?>
 <div class="modal fade" id="modal-<?= $kunci ?>" tabindex="-1" aria-labelledby="judul-<?= $kunci ?>" aria-hidden="true"
      <?= $isiUlang ? 'data-buka' : '' ?>>
     <div class="modal-dialog modal-dialog-centered">
-        <form method="post" action="admin.php" class="modal-content">
+        <form method="post" action="admin.php" class="modal-content"
+              data-simpan="<?= $konfirmasiSimpan[$kunci][0] ?>" data-simpan-teks="<?= $konfirmasiSimpan[$kunci][1] ?>">
             <input type="hidden" name="token" value="<?= e($_SESSION['token']) ?>">
             <input type="hidden" name="aksi" value="<?= $kunci ?>">
             <?php if ($kunci !== 'tambah'): ?><input type="hidden" name="id" value=""><?php endif; ?>
